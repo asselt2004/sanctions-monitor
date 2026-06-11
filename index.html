@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Санкционный монитор</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg: #eef1f6;
+  --surface: #ffffff;
+  --surface-2: #f8f9fc;
+  --border: #e4e8f0;
+  --text: #1a1d27;
+  --text-muted: #6b7280;
+  --accent: #4f46e5;
+  --accent-2: #6366f1;
+  --accent-fg: #ffffff;
+
+  --green: #16a34a;
+  --green-bg: #e7f6ec;
+  --red: #dc2626;
+  --red-bg: #fdecec;
+  --yellow: #ca8a04;
+  --yellow-bg: #fdf6e3;
+  --purple: #7c3aed;
+  --purple-bg: #f1ebfd;
+  --gray: #6b7280;
+  --gray-bg: #eceef1;
+
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.06);
+  --shadow-md: 0 4px 12px rgba(16, 24, 40, 0.06), 0 2px 4px rgba(16, 24, 40, 0.04);
+}
+
+[data-theme="dark"] {
+  --bg: #0c0e14;
+  --surface: #161922;
+  --surface-2: #1d212c;
+  --border: #2a2f3c;
+  --text: #eef0f5;
+  --text-muted: #97a0b3;
+  --accent: #818cf8;
+  --accent-2: #a5b4fc;
+  --accent-fg: #11131c;
+
+  --green-bg: #0f2d1c;
+  --red-bg: #341515;
+  --yellow-bg: #332a0c;
+  --purple-bg: #271f3f;
+  --gray-bg: #242936;
+
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  transition: background 0.2s, color 0.2s;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 32px 20px 72px;
+}
+
+/* ===== Header ===== */
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 28px;
+  padding: 24px 28px;
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+  color: #fff;
+  box-shadow: var(--shadow-md);
+}
+
+[data-theme="dark"] .topbar {
+  background: linear-gradient(135deg, #312e81 0%, #4338ca 100%);
+}
+
+.topbar__title h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  margin: 6px 0 0;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 13.5px;
+}
+
+.icon-btn {
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  border-radius: var(--radius-sm);
+  width: 40px;
+  height: 40px;
+  font-size: 17px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s, transform 0.1s;
+}
+
+.icon-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.icon-btn:active {
+  transform: scale(0.94);
+}
+
+/* ===== Controls ===== */
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  margin-bottom: 22px;
+  box-shadow: var(--shadow);
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.control-group label {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.date-row {
+  display: flex;
+  gap: 8px;
+}
+
+input[type="date"] {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+  transition: border-color 0.15s;
+  color-scheme: light dark;
+}
+
+input[type="date"]:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.btn {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: opacity 0.15s, transform 0.05s, background 0.15s, box-shadow 0.15s;
+}
+
+.btn:active { transform: scale(0.98); }
+
+.btn--ghost {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.btn--ghost:hover {
+  background: var(--border);
+}
+
+.btn--primary {
+  background: var(--accent);
+  color: var(--accent-fg);
+  border-color: var(--accent);
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.35);
+}
+
+.btn--primary:hover:not(:disabled) {
+  background: var(--accent-2);
+  border-color: var(--accent-2);
+}
+
+.btn--primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-left: auto;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+}
+
+.status__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 4px transparent;
+}
+
+.status__dot--idle { background: var(--gray); }
+.status__dot--loading { background: var(--yellow); animation: pulse 1s infinite ease-in-out; }
+.status__dot--ready { background: var(--green); box-shadow: 0 0 0 4px var(--green-bg); }
+.status__dot--error { background: var(--red); box-shadow: 0 0 0 4px var(--red-bg); }
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+.status__time {
+  color: var(--text-muted);
+  font-size: 12px;
+  border-left: 1px solid var(--border);
+  padding-left: 9px;
+}
+
+/* ===== Summary ===== */
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.summary__card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: var(--shadow);
+  transition: transform 0.15s, box-shadow 0.15s;
+  position: relative;
+  overflow: hidden;
+}
+
+.summary__card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--border);
+}
+
+.summary__card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.summary__card--added::before { background: var(--green); }
+.summary__card--removed::before { background: var(--red); }
+.summary__card--modified::before { background: var(--yellow); }
+
+.summary__value {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.summary__label {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+/* ===== Filters ===== */
+
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  margin-bottom: 22px;
+  box-shadow: var(--shadow);
+}
+
+.filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.filter-group:not(:last-child) {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.filter-group__title {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  min-width: 130px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;
+}
+
+.chip:hover {
+  border-color: var(--accent);
+}
+
+.chip:active {
+  transform: scale(0.97);
+}
+
+.chip.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+  font-weight: 600;
+}
+
+.chip__count {
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(127,127,127,0.16);
+  border-radius: 999px;
+  padding: 1px 7px;
+  min-width: 18px;
+  text-align: center;
+}
+
+.chip.active .chip__count {
+  background: rgba(255,255,255,0.25);
+}
+
+/* ===== Results ===== */
+
+.results {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: var(--shadow);
+  transition: transform 0.15s, box-shadow 0.15s;
+  position: relative;
+  overflow: hidden;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; bottom: 0;
+  width: 4px;
+  background: var(--border);
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.card--added::before { background: var(--green); }
+.card--removed::before { background: var(--red); }
+.card--modified::before { background: var(--yellow); }
+
+.card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.card__name {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+}
+
+.card__icon {
+  font-size: 19px;
+  line-height: 1.1;
+}
+
+.status-badge {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.status-badge--added { background: var(--green-bg); color: var(--green); }
+.status-badge--removed { background: var(--red-bg); color: var(--red); }
+.status-badge--modified { background: var(--yellow-bg); color: var(--yellow); }
+
+.card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag {
+  font-size: 11px;
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: var(--gray-bg);
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.tag--type-individual { background: var(--purple-bg); color: var(--purple); }
+.tag--type-entity { background: var(--yellow-bg); color: var(--yellow); }
+.tag--type-financial { background: var(--red-bg); color: var(--red); }
+.tag--type-other { background: var(--gray-bg); color: var(--gray); }
+
+.card__desc {
+  font-size: 13.5px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.card__link {
+  font-size: 12.5px;
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: auto;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+
+.card__link:hover { color: var(--accent-2); }
+
+.empty-state {
+  text-align: center;
+  color: var(--text-muted);
+  padding: 56px 0;
+  font-size: 14px;
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}
+
+@media (max-width: 900px) {
+  .summary { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (max-width: 600px) {
+  .summary { grid-template-columns: repeat(2, 1fr); }
+  .controls { flex-direction: column; align-items: stretch; }
+  .status { margin-left: 0; }
+  .filter-group__title { min-width: auto; width: 100%; }
+  .topbar { padding: 18px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="topbar__title">
+      <h1>Санкционный монитор</h1>
+      <p class="subtitle">Ежедневный дайджест обновлений санкционных списков US / EU / UK</p>
+    </div>
+    <button id="themeToggle" class="icon-btn" title="Переключить тему">🌙</button>
+  </header>
+
+  <section class="controls">
+    <div class="control-group">
+      <label for="datePicker">Дата</label>
+      <div class="date-row">
+        <input type="date" id="datePicker">
+        <button id="todayBtn" class="btn btn--ghost">Сегодня</button>
+      </div>
+    </div>
+
+    <button id="loadBtn" class="btn btn--primary">Загрузить обновления</button>
+
+    <div class="status" id="status">
+      <span class="status__dot status__dot--idle" id="statusDot"></span>
+      <span id="statusText">Ожидание запроса</span>
+      <span class="status__time" id="statusTime"></span>
+    </div>
+  </section>
+
+  <section class="summary" id="summary" hidden>
+    <div class="summary__card summary__card--added">
+      <span class="summary__value" id="sumAdded">0</span>
+      <span class="summary__label">Включено</span>
+    </div>
+    <div class="summary__card summary__card--removed">
+      <span class="summary__value" id="sumRemoved">0</span>
+      <span class="summary__label">Исключено</span>
+    </div>
+    <div class="summary__card summary__card--modified">
+      <span class="summary__value" id="sumModified">0</span>
+      <span class="summary__label">Изменено</span>
+    </div>
+    <div class="summary__card">
+      <span class="summary__value" id="sumIndividual">0</span>
+      <span class="summary__label">Физические лица</span>
+    </div>
+    <div class="summary__card">
+      <span class="summary__value" id="sumEntity">0</span>
+      <span class="summary__label">Юридические лица</span>
+    </div>
+    <div class="summary__card">
+      <span class="summary__value" id="sumFinancial">0</span>
+      <span class="summary__label">Финансовые институты</span>
+    </div>
+  </section>
+
+  <section class="filters" id="filters" hidden>
+    <div class="filter-group">
+      <span class="filter-group__title">Юрисдикция</span>
+      <div class="chips" id="jurisdictionFilters"></div>
+    </div>
+    <div class="filter-group">
+      <span class="filter-group__title">Санкционный список</span>
+      <div class="chips" id="listFilters"></div>
+    </div>
+    <div class="filter-group">
+      <span class="filter-group__title">Тип субъекта</span>
+      <div class="chips" id="typeFilters"></div>
+    </div>
+  </section>
+
+  <main class="results" id="results"></main>
+
+  <p class="empty-state" id="emptyState" hidden>Нет записей по выбранным фильтрам.</p>
+
+</div>
+
+<script>
+// === Справочники ===
+
+const JURISDICTIONS = [
+  { id: 'all', label: 'Все' },
+  { id: 'US', label: 'US' },
+  { id: 'EU', label: 'EU' },
+  { id: 'UK', label: 'UK' },
+];
+
+const LISTS = [
+  { id: 'all', label: 'Все', jurisdiction: null },
+  { id: 'ofac_sdn', label: 'OFAC SDN', jurisdiction: 'US' },
+  { id: 'ofac_nsisa', label: 'OFAC NS-ISA', jurisdiction: 'US' },
+  { id: 'ofac_other', label: 'OFAC иные', jurisdiction: 'US' },
+  { id: 'eu_consolidated', label: 'EU консолид.', jurisdiction: 'EU' },
+  { id: 'uk_fsr', label: 'UK FSR', jurisdiction: 'UK' },
+];
+
+const TYPES = [
+  { id: 'all', label: 'Все' },
+  { id: 'individual', label: 'Физическое лицо', icon: '👤', tagClass: 'tag--type-individual' },
+  { id: 'entity', label: 'Юридическое лицо', icon: '🏢', tagClass: 'tag--type-entity' },
+  { id: 'financial', label: 'Финансовый институт', icon: '🏦', tagClass: 'tag--type-financial' },
+  { id: 'other', label: 'Иное', icon: '📦', tagClass: 'tag--type-other' },
+];
+
+const STATUS_LABELS = {
+  added: 'Включён',
+  removed: 'Исключён',
+  modified: 'Изменён',
+};
+
+// === Состояние ===
+
+const state = {
+  data: [],
+  filters: { jurisdiction: 'all', list: 'all', type: 'all' },
+  loading: false,
+};
+
+// === Моковые данные ===
+
+function buildMockData(dateStr) {
+  const sources = {
+    ofac_sdn: 'https://ofac.treas.gov/sanctions-list-service',
+    ofac_nsisa: 'https://ofac.treas.gov/sanctions-list-service',
+    ofac_other: 'https://ofac.treas.gov/sanctions-list-service',
+    eu_consolidated: 'https://eur-lex.europa.eu',
+    uk_fsr: 'https://www.gov.uk/government/collections/financial-sanctions-regime',
+  };
+
+  const items = [
+    { name: 'Vetrov Arkady Sergeevich', status: 'added', list: 'ofac_sdn', type: 'individual', country: 'Russia', desc: 'Включён в список SDN в связи с обвинениями в обходе экспортного контроля.' },
+    { name: 'Norden Logistics LLC', status: 'added', list: 'ofac_other', type: 'entity', country: 'UAE', desc: 'Добавлена в список SSI за содействие в перевозке подсанкционных товаров.' },
+    { name: 'BalticInvest Bank JSC', status: 'modified', list: 'eu_consolidated', type: 'financial', country: 'Latvia', desc: 'Обновлены данные о бенефициарных владельцах и адресе регистрации.' },
+    { name: 'Petrova Irina Olegovna', status: 'removed', list: 'uk_fsr', type: 'individual', country: 'Belarus', desc: 'Исключена из реестра FSR по решению апелляционного органа.' },
+    { name: 'Continental Shipping Co.', status: 'added', list: 'ofac_nsisa', type: 'entity', country: 'Cyprus', desc: 'Добавлена в Non-SDN ISA список за инвестиционные ограничения в энергетическом секторе.' },
+    { name: 'Tashkentov Marat Ravilevich', status: 'modified', list: 'ofac_sdn', type: 'individual', country: 'Uzbekistan', desc: 'Обновлены идентификационные данные: добавлен новый псевдоним и дата рождения.' },
+    { name: 'Helios Trading Group', status: 'added', list: 'eu_consolidated', type: 'entity', country: 'Turkey', desc: 'Включена в консолидированный список ЕС за участие в схемах обхода санкций.' },
+    { name: 'M/V Northern Star', status: 'added', list: 'ofac_other', type: 'other', country: '—', desc: 'Судно добавлено в список SSI как принадлежащее подсанкционному перевозчику.' },
+    { name: 'Pacific Reserve Insurance Ltd', status: 'modified', list: 'uk_fsr', type: 'financial', country: 'Hong Kong', desc: 'Обновлён адрес головного офиса и список аффилированных лиц.' },
+    { name: 'Kuznetsova Olga Viktorovna', status: 'removed', list: 'ofac_sdn', type: 'individual', country: 'Russia', desc: 'Исключена из списка SDN после пересмотра дела регулятором.' },
+    { name: 'Eurasia Metal Trading FZE', status: 'added', list: 'ofac_other', type: 'entity', country: 'UAE', desc: 'Добавлена в список CAATSA за поставки оборудования двойного назначения.' },
+    { name: 'Volkov Stanislav Igorevich', status: 'added', list: 'eu_consolidated', type: 'individual', country: 'Russia', desc: 'Включён в список ЕС за участие в дезинформационных кампаниях.' },
+    { name: 'Severny Capital Bank', status: 'modified', list: 'ofac_sdn', type: 'financial', country: 'Russia', desc: 'Обновлены данные о корреспондентских счетах и SWIFT-кодах.' },
+    { name: 'GreenLine Aviation Services', status: 'removed', list: 'ofac_nsisa', type: 'entity', country: 'Kazakhstan', desc: 'Исключена из списка NS-ISA после подтверждения смены собственника.' },
+    { name: 'An-12 Cargo Aircraft RA-11116', status: 'added', list: 'uk_fsr', type: 'other', country: '—', desc: 'Воздушное судно добавлено в реестр финансовых санкций как актив подсанкционного лица.' },
+    { name: 'Mikhailov Denis Andreevich', status: 'added', list: 'ofac_sdn', type: 'individual', country: 'Russia', desc: 'Включён в список SDN за связи с организацией, ранее находящейся под санкциями.' },
+    { name: 'Atlas Commodities DMCC', status: 'modified', list: 'eu_consolidated', type: 'entity', country: 'UAE', desc: 'Обновлено описание деятельности и страна регистрации.' },
+    { name: 'First Crimean Savings Bank', status: 'added', list: 'ofac_other', type: 'financial', country: 'Russia', desc: 'Добавлен в список SSI за работу на территории, аннексированной без признания международным сообществом.' },
+  ];
+
+  return items.map((item, idx) => ({
+    id: `${dateStr}-${idx}`,
+    ...item,
+    jurisdiction: LISTS.find(l => l.id === item.list).jurisdiction,
+    listLabel: LISTS.find(l => l.id === item.list).label,
+    date: dateStr,
+    sourceUrl: sources[item.list],
+  }));
+}
+
+// === DOM-узлы ===
+
+const datePicker = document.getElementById('datePicker');
+const todayBtn = document.getElementById('todayBtn');
+const loadBtn = document.getElementById('loadBtn');
+const statusDot = document.getElementById('statusDot');
+const statusText = document.getElementById('statusText');
+const statusTime = document.getElementById('statusTime');
+const summarySection = document.getElementById('summary');
+const filtersSection = document.getElementById('filters');
+const resultsEl = document.getElementById('results');
+const emptyState = document.getElementById('emptyState');
+const themeToggle = document.getElementById('themeToggle');
+
+const jurisdictionFiltersEl = document.getElementById('jurisdictionFilters');
+const listFiltersEl = document.getElementById('listFilters');
+const typeFiltersEl = document.getElementById('typeFilters');
+
+// === Инициализация ===
+
+function todayStr() {
+  const d = new Date();
+  return d.toISOString().slice(0, 10);
+}
+
+datePicker.value = todayStr();
+
+todayBtn.addEventListener('click', () => {
+  datePicker.value = todayStr();
+});
+
+loadBtn.addEventListener('click', loadData);
+
+themeToggle.addEventListener('click', () => {
+  const root = document.documentElement;
+  const isDark = root.getAttribute('data-theme') === 'dark';
+  root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  themeToggle.textContent = isDark ? '🌙' : '☀️';
+});
+
+// === Загрузка данных ===
+
+function setStatus(mode, text) {
+  statusDot.className = `status__dot status__dot--${mode}`;
+  statusText.textContent = text;
+}
+
+function loadData() {
+  if (state.loading) return;
+  state.loading = true;
+  loadBtn.disabled = true;
+  setStatus('loading', 'Загрузка данных по US, EU, UK…');
+  statusTime.textContent = '';
+
+  setTimeout(() => {
+    try {
+      const date = datePicker.value || todayStr();
+      state.data = buildMockData(date);
+      state.filters = { jurisdiction: 'all', list: 'all', type: 'all' };
+
+      renderSummary();
+      renderFilters();
+      renderResults();
+
+      summarySection.hidden = false;
+      filtersSection.hidden = false;
+
+      const now = new Date();
+      setStatus('ready', 'Данные загружены');
+      statusTime.textContent = `Запрос выполнен: ${now.toLocaleTimeString('ru-RU')}`;
+    } catch (e) {
+      setStatus('error', 'Ошибка загрузки данных. Попробуйте ещё раз.');
+    } finally {
+      state.loading = false;
+      loadBtn.disabled = false;
+    }
+  }, 700);
+}
+
+// === Сводные метрики ===
+
+function renderSummary() {
+  const counts = { added: 0, removed: 0, modified: 0, individual: 0, entity: 0, financial: 0 };
+  state.data.forEach(item => {
+    counts[item.status]++;
+    if (counts[item.type] !== undefined) counts[item.type]++;
+  });
+
+  document.getElementById('sumAdded').textContent = counts.added;
+  document.getElementById('sumRemoved').textContent = counts.removed;
+  document.getElementById('sumModified').textContent = counts.modified;
+  document.getElementById('sumIndividual').textContent = counts.individual;
+  document.getElementById('sumEntity').textContent = counts.entity;
+  document.getElementById('sumFinancial').textContent = counts.financial;
+}
+
+// === Фильтры ===
+
+function matchesFilters(item, filters) {
+  if (filters.jurisdiction !== 'all' && item.jurisdiction !== filters.jurisdiction) return false;
+  if (filters.list !== 'all' && item.list !== filters.list) return false;
+  if (filters.type !== 'all' && item.type !== filters.type) return false;
+  return true;
+}
+
+function countFor(dimension, optionId) {
+  return state.data.filter(item => {
+    const trial = { ...state.filters, [dimension]: optionId };
+    return matchesFilters(item, trial);
+  }).length;
+}
+
+function renderFilters() {
+  renderChipGroup(jurisdictionFiltersEl, JURISDICTIONS, 'jurisdiction');
+  renderChipGroup(listFiltersEl, LISTS, 'list');
+  renderChipGroup(typeFiltersEl, TYPES, 'type');
+}
+
+function renderChipGroup(container, options, dimension) {
+  container.innerHTML = '';
+  options.forEach(opt => {
+    const chip = document.createElement('button');
+    chip.className = 'chip' + (state.filters[dimension] === opt.id ? ' active' : '');
+    chip.innerHTML = `${opt.icon ? opt.icon + ' ' : ''}${opt.label} <span class="chip__count">${countFor(dimension, opt.id)}</span>`;
+    chip.addEventListener('click', () => {
+      state.filters[dimension] = opt.id;
+      renderFilters();
+      renderResults();
+    });
+    container.appendChild(chip);
+  });
+}
+
+// === Карточки результатов ===
+
+function renderResults() {
+  const filtered = state.data.filter(item => matchesFilters(item, state.filters));
+  resultsEl.innerHTML = '';
+
+  if (filtered.length === 0) {
+    emptyState.hidden = false;
+    return;
+  }
+  emptyState.hidden = true;
+
+  filtered.forEach(item => {
+    const typeInfo = TYPES.find(t => t.id === item.type);
+    const card = document.createElement('article');
+    card.className = `card card--${item.status}`;
+
+    card.innerHTML = `
+      <div class="card__header">
+        <div class="card__name">
+          <span class="card__icon">${typeInfo.icon}</span>
+          <span>${item.name}</span>
+        </div>
+        <span class="status-badge status-badge--${item.status}">${STATUS_LABELS[item.status]}</span>
+      </div>
+      <div class="card__tags">
+        <span class="tag">${item.jurisdiction}</span>
+        <span class="tag">${item.listLabel}</span>
+        <span class="tag ${typeInfo.tagClass}">${typeInfo.label}</span>
+        <span class="tag">${item.country}</span>
+        <span class="tag">${item.date}</span>
+      </div>
+      <p class="card__desc">${item.desc}</p>
+      ${item.sourceUrl ? `<a class="card__link" href="${item.sourceUrl}" target="_blank" rel="noopener noreferrer">Официальный источник →</a>` : ''}
+    `;
+    resultsEl.appendChild(card);
+  });
+}
+</script>
+</body>
+</html>
